@@ -110,9 +110,7 @@ export default function SearchSongModal({ onClose, onAdd, searchMusic }) {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, color: 'var(--text-light)' }}>
-                  {song.source === 'youtube' ? 'YT' : 'SP'}
-                </span>
+                <span style={{ fontSize: 11, color: 'var(--text-light)' }}>♪</span>
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                   {formatDuration(song.duration)}
                 </span>

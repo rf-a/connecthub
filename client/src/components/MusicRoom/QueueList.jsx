@@ -52,9 +52,7 @@ export default function QueueList({ queue, currentSong, isHost, onRemove, onAddS
                   {item.artist}
                 </div>
               </div>
-              <span style={{ fontSize: 11, color: 'var(--text-light)', marginRight: 8 }}>
-                {item.source === 'youtube' ? 'YT' : 'SP'}
-              </span>
+              <span style={{ fontSize: 11, color: 'var(--text-light)', marginRight: 8 }}>♪</span>
               <span style={{ fontSize: 11, color: 'var(--text-secondary)', marginRight: 8 }}>
                 {formatDuration(item.duration)}
               </span>
