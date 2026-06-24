@@ -516,3 +516,238 @@ a {
     transform: translateX(-50%) translateY(0);
   }
 }
+
+.now-playing-widget {
+  animation: pulse-border 2s ease-in-out infinite;
+}
+
+.now-playing-widget:hover {
+  opacity: 0.9;
+}
+
+.playing-animation {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 20px;
+}
+
+.playing-bar {
+  width: 3px;
+  background: #fff;
+  border-radius: 2px;
+  animation: play-bar 0.8s ease-in-out infinite alternate;
+}
+
+.playing-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+.playing-bar:nth-child(2) { height: 14px; animation-delay: 0.2s; }
+.playing-bar:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+
+@keyframes play-bar {
+  0% { transform: scaleY(0.5); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes pulse-border {
+  0% { box-shadow: 0 0 0 0 rgba(91, 127, 255, 0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(91, 127, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(91, 127, 255, 0); }
+}
+
+.music-player {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.player-artwork {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 16px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.player-artwork-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.player-artwork-img.spinning {
+  animation: album-spin 3s linear infinite;
+}
+
+@keyframes album-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.player-info {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.player-song-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-song-artist {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.player-progress {
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.progress-time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.player-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary-light);
+  color: var(--primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.player-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.player-btn-play {
+  width: 56px;
+  height: 56px;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(91, 127, 255, 0.3);
+}
+
+.player-btn-play:hover {
+  background: var(--primary-hover);
+  transform: scale(1.05);
+}
+
+.music-queue {
+  margin-top: 8px;
+}
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.queue-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.queue-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.queue-item:hover {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin: 0 -8px;
+  padding: 8px;
+}
+
+.chat-item {
+  transition: var(--transition);
+}
+
+.chat-item:hover {
+  border-color: var(--primary) !important;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  transition: var(--transition);
+}
+
+.input-group:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(91, 127, 255, 0.1);
+}
+
+.input-group .input {
+  border: none;
+  padding: 12px 0;
+  background: transparent;
+}
+
+.input-group .input:focus {
+  box-shadow: none;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.modal-header h2 {
+  margin-bottom: 0;
+}
+
+.search-result-item:hover {
+  background: var(--bg);
+  margin: 0 -20px;
+  padding: 10px 20px !important;
+}

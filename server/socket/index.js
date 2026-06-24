@@ -2,6 +2,9 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Message = require('../models/Message');
 const Conversation = require('../models/Conversation');
+const MusicRoom = require('../models/MusicRoom');
+const MusicRoomInvite = require('../models/MusicRoomInvite');
+const roomManager = require('../services/MusicRoomManager');
 
 const onlineUsers = new Map(); // userId -> Set of socket IDs
 
@@ -166,6 +169,111 @@ const setupSocket = (io) => {
         }
       } catch (error) {
         console.error('Friend accept socket error:', error);
+      }
+    });
+
+    socket.on('music:room:create', async (data) => {
+      try {
+        const room = await roomManager.createRoom(userId, data.name);
+        socket.join(`music:${room._id}`);
+        const populated = await roomManager.getRoom(room._id);
+        socket.emit('music:room:created', populated);
+        io.emit('music:room:updated', { roomId: room._id, name: room.name, participantCount: 1 });
+      } catch (error) {
+        socket.emit('error', { message: 'Failed to create room' });
+      }
+    });
+
+    socket.on('music:room:join', async ({ roomId }) => {
+      try {
+        const room = await roomManager.joinRoom(roomId, userId);
+        socket.join(`music:${roomId}`);
+        const populated = await roomManager.getRoom(roomId);
+        io.to(`music:${roomId}`).emit('music:participant:joined', {
+          roomId, user: { _id: userId, username: user.username, displayName: user.displayName, avatar: user.avatar },
+        });
+        socket.emit('music:room:created', populated);
+      } catch (error) {
+        socket.emit('error', { message: error.message });
+      }
+    });
+
+    socket.on('music:room:leave', async ({ roomId }) => {
+      try {
+        await roomManager.leaveRoom(roomId, userId);
+        socket.leave(`music:${roomId}`);
+        io.to(`music:${roomId}`).emit('music:participant:left', { roomId, userId });
+      } catch (error) {
+        socket.emit('error', { message: 'Failed to leave room' });
+      }
+    });
+
+    socket.on('music:invite:send', async ({ roomId, userId: targetUserId }) => {
+      try {
+        const invite = await MusicRoomInvite.create({
+          roomId,
+          fromUserId: userId,
+          toUserId: targetUserId,
+          expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        });
+        const populated = await MusicRoomInvite.findById(invite._id)
+          .populate('fromUserId', 'username displayName avatar')
+          .populate('roomId', 'name');
+        io.to(targetUserId).emit('music:invite:received', populated);
+      } catch (error) {
+        socket.emit('error', { message: 'Failed to send invite' });
+      }
+    });
+
+    socket.on('music:queue:add', async ({ roomId, song }) => {
+      try {
+        const room = await roomManager.addToQueue(roomId, userId, song);
+        const populated = await MusicRoom.findById(roomId)
+          .populate('queue.addedBy', 'username displayName avatar');
+        io.to(`music:${roomId}`).emit('music:queue:updated', populated.queue);
+        if (room.currentSong) {
+          io.to(`music:${roomId}`).emit('music:song:changed', {
+            currentSong: room.currentSong,
+            queue: populated.queue,
+          });
+        }
+      } catch (error) {
+        socket.emit('error', { message: 'Failed to add to queue' });
+      }
+    });
+
+    socket.on('music:queue:remove', async ({ roomId, songId }) => {
+      try {
+        const room = await roomManager.removeFromQueue(roomId, userId, songId);
+        const populated = await MusicRoom.findById(roomId)
+          .populate('queue.addedBy', 'username displayName avatar');
+        io.to(`music:${roomId}`).emit('music:queue:updated', populated.queue);
+      } catch (error) {
+        socket.emit('error', { message: error.message });
+      }
+    });
+
+    socket.on('music:playback:play', async ({ roomId }) => {
+      try {
+        await roomManager.setPlayback(roomId, userId, 'play');
+      } catch (error) {
+        socket.emit('error', { message: 'Playback failed' });
+      }
+    });
+
+    socket.on('music:playback:pause', async ({ roomId }) => {
+      try {
+        await roomManager.setPlayback(roomId, userId, 'pause');
+      } catch (error) {
+        socket.emit('error', { message: 'Pause failed' });
+      }
+    });
+
+    socket.on('music:playback:next', async ({ roomId }) => {
+      try {
+        await roomManager.setPlayback(roomId, userId, 'next');
+      } catch (error) {
+        socket.emit('error', { message: 'Skip failed' });
       }
     });
 

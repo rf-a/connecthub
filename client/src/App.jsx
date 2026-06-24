@@ -9,9 +9,11 @@ import ProfilePage from './pages/ProfilePage';
 import EditProfilePage from './pages/EditProfilePage';
 import ContactsPage from './pages/ContactsPage';
 import DiscoverPage from './pages/DiscoverPage';
+import MusicRoomPage from './pages/MusicRoomPage';
 import GroupCreatePage from './pages/GroupCreatePage';
 import GroupInfoPage from './pages/GroupInfoPage';
 import LoadingScreen from './components/Common/LoadingScreen';
+import { MusicProvider } from './context/MusicContext';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -19,7 +21,9 @@ const ProtectedRoute = ({ children }) => {
   if (!user) return <Navigate to="/login" />;
   return (
     <SocketProvider>
-      {children}
+      <MusicProvider>
+        {children}
+      </MusicProvider>
     </SocketProvider>
   );
 };
@@ -43,6 +47,7 @@ export default function App() {
         <Route path="/profile/edit" element={<ProtectedRoute><EditProfilePage /></ProtectedRoute>} />
         <Route path="/contacts" element={<ProtectedRoute><ContactsPage /></ProtectedRoute>} />
         <Route path="/discover" element={<ProtectedRoute><DiscoverPage /></ProtectedRoute>} />
+        <Route path="/music/:roomId" element={<ProtectedRoute><MusicRoomPage /></ProtectedRoute>} />
         <Route path="/group/create" element={<ProtectedRoute><GroupCreatePage /></ProtectedRoute>} />
         <Route path="/group/:conversationId" element={<ProtectedRoute><GroupInfoPage /></ProtectedRoute>} />
       </Routes>

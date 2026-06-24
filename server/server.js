@@ -15,6 +15,7 @@ const conversationRoutes = require('./routes/conversations');
 const messageRoutes = require('./routes/messages');
 const friendRoutes = require('./routes/friends');
 const groupRoutes = require('./routes/groups');
+const musicRoutes = require('./routes/music');
 
 const app = express();
 const server = http.createServer(app);
@@ -38,6 +39,7 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/groups', groupRoutes);
+app.use('/api/music', musicRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
@@ -51,6 +53,8 @@ app.get('*', (req, res) => {
   }
 });
 
+const roomManager = require('./services/MusicRoomManager');
+roomManager.setIO(io);
 setupSocket(io);
 
 const PORT = process.env.PORT || 5000;
