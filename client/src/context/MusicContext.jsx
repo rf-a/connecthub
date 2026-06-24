@@ -172,17 +172,15 @@ export const MusicProvider = ({ children }) => {
   };
 
   const addToQueue = async (roomId, song) => {
-    await axios.post(`/api/music/rooms/${roomId}/queue`, song);
-    if (socket) {
-      socket.emit('music:queue:add', { roomId, song });
+    const res = await axios.post(`/api/music/rooms/${roomId}/queue`, song);
+    if (res.data.currentSong) {
+      setCurrentSong(res.data.currentSong);
+      setIsPlaying(res.data.isPlaying);
     }
   };
 
   const removeFromQueue = async (roomId, songId) => {
     await axios.delete(`/api/music/rooms/${roomId}/queue/${songId}`);
-    if (socket) {
-      socket.emit('music:queue:remove', { roomId, songId });
-    }
   };
 
   const reorderQueue = async (roomId, songOrder) => {

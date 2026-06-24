@@ -98,7 +98,22 @@ const addToQueue = async (req, res) => {
     });
     const populated = await MusicRoom.findById(room._id)
       .populate('queue.addedBy', 'username displayName avatar');
-    return res.status(201).json({ queue: populated.queue });
+    roomManager.emitRoomUpdate(req.params.id, 'music:queue:updated', populated.queue);
+    if (room.currentSong?.songId) {
+      roomManager.emitRoomUpdate(req.params.id, 'music:song:changed', {
+        currentSong: room.currentSong,
+        queue: populated.queue,
+      });
+      roomManager.emitRoomUpdate(req.params.id, 'music:playback:state', {
+        isPlaying: room.isPlaying,
+        currentSong: room.currentSong,
+      });
+    }
+    return res.status(201).json({
+      queue: populated.queue,
+      currentSong: room.currentSong,
+      isPlaying: room.isPlaying,
+    });
   } catch (error) {
     if (error.message.includes('not found') || error.message.includes('expired')) {
       return res.status(404).json({ message: error.message });
@@ -113,6 +128,7 @@ const removeFromQueue = async (req, res) => {
     const room = await roomManager.removeFromQueue(req.params.id, req.user._id, req.params.songId);
     const populated = await MusicRoom.findById(room._id)
       .populate('queue.addedBy', 'username displayName avatar');
+    roomManager.emitRoomUpdate(req.params.id, 'music:queue:updated', populated.queue);
     return res.json({ queue: populated.queue });
   } catch (error) {
     if (error.message.includes('Only host')) {
