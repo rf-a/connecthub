@@ -3,7 +3,7 @@ const User = require('../models/User');
 const Message = require('../models/Message');
 const Conversation = require('../models/Conversation');
 
-const onlineUsers = new Map();
+const onlineUsers = new Map(); // userId -> Set of socket IDs
 
 const setupSocket = (io) => {
   io.use(async (socket, next) => {
@@ -29,7 +29,10 @@ const setupSocket = (io) => {
     const userId = user._id.toString();
 
     socket.join(userId);
-    onlineUsers.set(userId, socket.id);
+    if (!onlineUsers.has(userId)) {
+      onlineUsers.set(userId, new Set());
+    }
+    onlineUsers.get(userId).add(socket.id);
     user.status = 'online';
     await user.save();
 
@@ -70,12 +73,14 @@ const setupSocket = (io) => {
         conversation.participants.forEach((participantId) => {
           const pid = participantId.toString();
           if (pid !== userId) {
-            const recipientSocketId = onlineUsers.get(pid);
-            if (recipientSocketId) {
-              io.to(recipientSocketId).emit('message:typing', {
-                conversationId,
-                userId,
-                typing: false,
+            const recipientSockets = onlineUsers.get(pid);
+            if (recipientSockets && recipientSockets.size > 0) {
+              recipientSockets.forEach((sid) => {
+                io.to(sid).emit('message:typing', {
+                  conversationId,
+                  userId,
+                  typing: false,
+                });
               });
             }
           }
@@ -135,10 +140,12 @@ const setupSocket = (io) => {
     socket.on('friend:request', async (data) => {
       try {
         const { recipientId } = data;
-        const recipientSocketId = onlineUsers.get(recipientId);
-        if (recipientSocketId) {
-          io.to(recipientSocketId).emit('friend:request-received', {
-            from: { _id: userId, username: user.username, displayName: user.displayName, avatar: user.avatar },
+        const recipientSockets = onlineUsers.get(recipientId);
+        if (recipientSockets && recipientSockets.size > 0) {
+          recipientSockets.forEach((sid) => {
+            io.to(sid).emit('friend:request-received', {
+              from: { _id: userId, username: user.username, displayName: user.displayName, avatar: user.avatar },
+            });
           });
         }
       } catch (error) {
@@ -149,10 +156,12 @@ const setupSocket = (io) => {
     socket.on('friend:request-accepted', async (data) => {
       try {
         const { senderId } = data;
-        const senderSocketId = onlineUsers.get(senderId);
-        if (senderSocketId) {
-          io.to(senderSocketId).emit('friend:request-accepted', {
-            by: { _id: userId, username: user.username, displayName: user.displayName, avatar: user.avatar },
+        const senderSockets = onlineUsers.get(senderId);
+        if (senderSockets && senderSockets.size > 0) {
+          senderSockets.forEach((sid) => {
+            io.to(sid).emit('friend:request-accepted', {
+              by: { _id: userId, username: user.username, displayName: user.displayName, avatar: user.avatar },
+            });
           });
         }
       } catch (error) {
@@ -161,10 +170,16 @@ const setupSocket = (io) => {
     });
 
     socket.on('disconnect', async () => {
-      onlineUsers.delete(userId);
-      user.status = 'offline';
-      await user.save();
-      io.emit('user:status', { userId, status: 'offline' });
+      const sockets = onlineUsers.get(userId);
+      if (sockets) {
+        sockets.delete(socket.id);
+        if (sockets.size === 0) {
+          onlineUsers.delete(userId);
+          user.status = 'offline';
+          await user.save();
+          io.emit('user:status', { userId, status: 'offline' });
+        }
+      }
     });
   });
 };
