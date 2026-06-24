@@ -160,6 +160,9 @@ const controlPlayback = async (req, res) => {
       return res.status(400).json({ message: 'Invalid action' });
     }
     const room = await roomManager.setPlayback(req.params.id, req.user._id, action);
+    if (!room) {
+      return res.json({ isPlaying: false, currentSong: null });
+    }
     return res.json({ isPlaying: room.isPlaying, currentSong: room.currentSong });
   } catch (error) {
     console.error('Playback control error:', error);
