@@ -1,7 +1,7 @@
 const MusicRoom = require('../models/MusicRoom');
 const MusicRoomInvite = require('../models/MusicRoomInvite');
 const roomManager = require('../services/MusicRoomManager');
-const spotify = require('../services/spotify');
+const youtube = require('../services/youtube');
 
 const createRoom = async (req, res) => {
   try {
@@ -264,29 +264,16 @@ const searchMusic = async (req, res) => {
     const { q: query } = req.query;
     if (!query) return res.status(400).json({ message: 'Query is required' });
 
-    const results = await spotify.searchTracks(query);
+    const results = await youtube.searchVideos(query);
     return res.json(results);
   } catch (error) {
-    console.error('Search music error:', error);
+    console.error('Search music error:', error.message);
     return res.status(500).json({ message: 'Search failed. Check API configuration.' });
   }
 };
 
 const getRecommendations = async (req, res) => {
-  try {
-    const { seed } = req.query;
-    const seeds = seed ? seed.split(',') : [];
-    let results = [];
-    try {
-      results = await spotify.getRecommendations(seeds);
-    } catch (err) {
-      // spotify failed, return empty
-    }
-    return res.json(results);
-  } catch (error) {
-    console.error('Recommendations error:', error);
-    return res.status(500).json({ message: 'Server error' });
-  }
+  return res.json([]);
 };
 
 module.exports = {
